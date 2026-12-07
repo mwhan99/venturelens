@@ -20,6 +20,7 @@ import {
   calculateFinancialAnalysis,
   type AnalysisInputs,
   type AnalysisResults,
+  roundSizeFor,
 } from "@/lib/finance/engine";
 import { parseNumericInput, parsePercentInput } from "@/lib/finance/parse";
 import { assessRiskFlags } from "@/lib/finance/risk";
@@ -68,6 +69,7 @@ export function AnalyzeStartupForm() {
     const investmentAmount = parseNumericInput(
       formData.get("investmentAmount"),
     );
+    const totalRoundSize = parseNumericInput(formData.get("totalRoundSize"));
     const preMoneyValuation = parseNumericInput(
       formData.get("preMoneyValuation"),
     );
@@ -104,12 +106,25 @@ export function AnalyzeStartupForm() {
       return;
     }
 
+    if (
+      totalRoundSize !== null &&
+      (totalRoundSize <= 0 || totalRoundSize < investmentAmount)
+    ) {
+      setResults(null);
+      setInputs(null);
+      setError(
+        "Total round size must be at least the investment amount. Leave it blank if you are the only investor.",
+      );
+      return;
+    }
+
     const nextInputs = {
       currentRevenue,
       revenueGrowth,
       annualBurn,
       cashBalance,
       investmentAmount,
+      ...(totalRoundSize !== null ? { totalRoundSize } : {}),
       preMoneyValuation,
       investmentHorizon,
       expectedExitRevenueMultiple,
@@ -233,6 +248,13 @@ export function AnalyzeStartupForm() {
           placeholder="2,000,000"
         />
         <AffixedField
+          id="totalRoundSize"
+          label="Total Round Size"
+          hint="Optional. All new money in the round, including other investors"
+          prefix="$"
+          placeholder="Same as investment"
+        />
+        <AffixedField
           id="preMoneyValuation"
           label="Pre-Money Valuation"
           prefix="$"
@@ -320,7 +342,7 @@ export function AnalyzeStartupForm() {
           <RiskAssessment flags={riskFlags} />
           <FinancingBenchmarkCard
             industry={industry}
-            investmentAmount={inputs.investmentAmount}
+            roundSize={roundSizeFor(inputs)}
             runwayMonths={results.runwayMonths}
           />
           <SaveToVentureLens

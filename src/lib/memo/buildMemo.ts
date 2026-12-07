@@ -12,6 +12,7 @@ import {
   formatPercentagePoints,
   formatRunwayMonths,
 } from "@/lib/finance/format";
+import { roundSizeFor } from "@/lib/finance/engine";
 import type { RiskFlag } from "@/lib/finance/risk";
 import {
   buildScenarioAssumptions,
@@ -270,7 +271,7 @@ function buildExecutiveSummary(company: SavedCompany, flags: RiskFlag[]) {
       financingBenchmarkSummarySentence(
         getFinancingBenchmark({
           industry: company.profile.industry,
-          investmentAmount: company.financialInputs.investmentAmount,
+          roundSize: roundSizeFor(company.financialInputs),
           runwayMonths: company.calculatedMetrics.runwayMonths,
         }),
       ),
@@ -448,6 +449,14 @@ function buildTerms(company: SavedCompany) {
         label: "Investment Amount",
         value: formatCurrency(financialInputs.investmentAmount),
       },
+      ...(financialInputs.totalRoundSize !== undefined
+        ? [
+            {
+              label: "Total Round Size",
+              value: formatCurrency(financialInputs.totalRoundSize),
+            },
+          ]
+        : []),
       {
         label: "Pre-Money Valuation",
         value: formatCurrency(financialInputs.preMoneyValuation),
@@ -639,7 +648,7 @@ export function buildInvestmentMemo(
     financingBenchmark: formatFinancingBenchmark(
       getFinancingBenchmark({
         industry: company.profile.industry,
-        investmentAmount: company.financialInputs.investmentAmount,
+        roundSize: roundSizeFor(company.financialInputs),
         runwayMonths: company.calculatedMetrics.runwayMonths,
       }),
     ),

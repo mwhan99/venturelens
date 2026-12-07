@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  amountBucketForInvestment,
+  amountBucketForRound,
   formatFinancingBenchmark,
   getFinancingBenchmark,
   sectorForIndustry,
@@ -14,16 +14,16 @@ describe("Form D benchmark lookup", () => {
   });
 
   it("puts check sizes in the Form D amount buckets", () => {
-    expect(amountBucketForInvestment(999_999)).toBe("<$1M");
-    expect(amountBucketForInvestment(1_000_000)).toBe("$1–5M");
-    expect(amountBucketForInvestment(5_000_000)).toBe("$5–20M");
-    expect(amountBucketForInvestment(20_000_000)).toBe("$20M+");
+    expect(amountBucketForRound(999_999)).toBe("<$1M");
+    expect(amountBucketForRound(1_000_000)).toBe("$1–5M");
+    expect(amountBucketForRound(5_000_000)).toBe("$5–20M");
+    expect(amountBucketForRound(20_000_000)).toBe("$20M+");
   });
 
   it("reads NovaPay's month from the FinTech $1–5M curve", () => {
     const benchmark = getFinancingBenchmark({
       industry: "FinTech",
-      investmentAmount: 2_000_000,
+      roundSize: 2_000_000,
       runwayMonths: 16,
     });
     expect(benchmark).toMatchObject({
@@ -44,7 +44,7 @@ describe("Form D benchmark lookup", () => {
   it("flags runway shorter than the typical gap", () => {
     const benchmark = getFinancingBenchmark({
       industry: "SaaS",
-      investmentAmount: 2_000_000,
+      roundSize: 2_000_000,
       runwayMonths: 10,
     });
     expect(benchmark.tone).toBe("caution");
@@ -54,7 +54,7 @@ describe("Form D benchmark lookup", () => {
   it("caps the lookup at 36 months", () => {
     const benchmark = getFinancingBenchmark({
       industry: "SaaS",
-      investmentAmount: 2_000_000,
+      roundSize: 2_000_000,
       runwayMonths: 60,
     });
     expect(benchmark.lookupMonths).toBe(36);
@@ -63,7 +63,7 @@ describe("Form D benchmark lookup", () => {
   it("says 'not measurable' instead of 0% under 3 months", () => {
     const benchmark = getFinancingBenchmark({
       industry: "SaaS",
-      investmentAmount: 2_000_000,
+      roundSize: 2_000_000,
       runwayMonths: 2,
     });
     expect(benchmark.probabilityWithinRunway).toBeNull();

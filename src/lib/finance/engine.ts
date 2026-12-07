@@ -4,6 +4,11 @@ export type AnalysisInputs = {
   annualBurn: number;
   cashBalance: number;
   investmentAmount: number;
+  /**
+   * Total new money in the round, including other investors. Optional:
+   * when missing, the investor's check is treated as the whole round.
+   */
+  totalRoundSize?: number;
   preMoneyValuation: number;
   investmentHorizon: number;
   expectedExitRevenueMultiple: number;
@@ -23,13 +28,19 @@ export type AnalysisResults = {
   irr: number;
 };
 
+/** The round's total size: the stated round size, or the investor's check alone. */
+export function roundSizeFor(
+  input: Pick<AnalysisInputs, "investmentAmount" | "totalRoundSize">,
+): number {
+  return input.totalRoundSize ?? input.investmentAmount;
+}
+
 export function calculateFinancialAnalysis(
   input: AnalysisInputs,
 ): AnalysisResults {
   const monthlyBurn = input.annualBurn / 12;
   const runwayMonths = input.cashBalance / monthlyBurn;
-  const postMoneyValuation =
-    input.preMoneyValuation + input.investmentAmount;
+  const postMoneyValuation = input.preMoneyValuation + roundSizeFor(input);
   const initialInvestorOwnership =
     input.investmentAmount / postMoneyValuation;
   const dilutedInvestorOwnership =

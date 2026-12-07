@@ -34,7 +34,8 @@ export type AmountBucket = (typeof AMOUNT_BUCKETS)[number];
 
 export type FinancingBenchmarkInput = {
   industry: string;
-  investmentAmount: number;
+  /** Total size of the round (see roundSizeFor in the finance engine). */
+  roundSize: number;
   runwayMonths: number;
 };
 
@@ -72,17 +73,17 @@ export function sectorForIndustry(industry: string): FormDSector {
 }
 
 /**
- * investmentAmount is the investor's check, used as a proxy for round size.
- * Boundaries match the Form D amount buckets: under $1M, $1–5M, $5–20M, $20M+.
+ * Buckets a round by its total size, matching the Form D amount buckets:
+ * under $1M, $1–5M, $5–20M, $20M+.
  */
-export function amountBucketForInvestment(investmentAmount: number): AmountBucket {
-  if (investmentAmount < 1_000_000) {
+export function amountBucketForRound(roundSize: number): AmountBucket {
+  if (roundSize < 1_000_000) {
     return "<$1M";
   }
-  if (investmentAmount < 5_000_000) {
+  if (roundSize < 5_000_000) {
     return "$1–5M";
   }
-  if (investmentAmount < 20_000_000) {
+  if (roundSize < 20_000_000) {
     return "$5–20M";
   }
   return "$20M+";
@@ -123,7 +124,7 @@ export function getFinancingBenchmark(
   if (!isFormDSector(sector)) {
     throw new Error(`Unmapped Form D sector: ${sector}`);
   }
-  const bucket = amountBucketForInvestment(company.investmentAmount);
+  const bucket = amountBucketForRound(company.roundSize);
   const amountMatch = benchmarks.by_sector_and_amount_bucket
     .map(asSegment)
     .find(

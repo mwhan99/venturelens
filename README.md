@@ -50,6 +50,7 @@ The funnel runs from **365,344 filers to 67,516 startups**. Every rule, and wher
 ## The screening calculator
 
 - Runway = cash ÷ (annual burn ÷ 12)
+- Post-money = pre-money + total round size (optional; when blank, your check is treated as the whole round)
 - Ownership = investment ÷ post-money, then reduced by expected future dilution
 - Exit value = current revenue × (1 + growth)^years × exit revenue multiple
 - MOIC = investor exit proceeds ÷ investment; IRR = MOIC^(1/years) − 1
@@ -66,7 +67,7 @@ The funnel runs from **365,344 filers to 67,516 startups**. Every rule, and wher
 | Largest customer share | < 15% | 15–30% | ≥ 30% |
 | Bull–bear IRR spread | < 25 pts | 25–50 pts | ≥ 50 pts |
 
-**Form D benchmark.** The startup's sector and check size pick comparable rounds, and its runway picks the month to read. For example: of 949 comparable FinTech $1–5M rounds, 23% were followed by another filing within 16 months.
+**Form D benchmark.** The startup's sector and round size pick comparable rounds, and its runway picks the month to read. For example: of 949 comparable FinTech $1–5M rounds, 23% were followed by another filing within 16 months.
 
 **Historical cases.** Flags become risk tags (e.g. `runway-risk`, `high-burn`); a company is matched to a sourced failure case (WeWork, Bird, Fast, Airlift, Theranos) when they share at least two tags, with the similarities, differences and diligence questions.
 

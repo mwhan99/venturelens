@@ -7,6 +7,7 @@ import { FinancingBenchmarkCard } from "@/components/analyze/FinancingBenchmarkC
 import { RiskAssessment } from "@/components/analyze/RiskAssessment";
 import { HistoricalCaseIntelligence } from "@/components/portfolio/HistoricalCaseIntelligence";
 import { assessCompanyRiskFlags } from "@/lib/cases/match";
+import { roundSizeFor } from "@/lib/finance/engine";
 import { SimulatedBadge } from "@/components/SimulatedBadge";
 import {
   formatCompactPercent,
@@ -183,6 +184,12 @@ export function CompanyDetail({ id }: { id: string }) {
             label="Investment Amount"
             value={formatCurrency(company.financialInputs.investmentAmount)}
           />
+          {company.financialInputs.totalRoundSize !== undefined ? (
+            <DetailRow
+              label="Total Round Size"
+              value={formatCurrency(company.financialInputs.totalRoundSize)}
+            />
+          ) : null}
           <DetailRow
             label="Pre-Money Valuation"
             value={formatCurrency(company.financialInputs.preMoneyValuation)}
@@ -276,7 +283,7 @@ export function CompanyDetail({ id }: { id: string }) {
 
       <FinancingBenchmarkCard
         industry={company.profile.industry}
-        investmentAmount={company.financialInputs.investmentAmount}
+        roundSize={roundSizeFor(company.financialInputs)}
         runwayMonths={company.calculatedMetrics.runwayMonths}
       />
 
